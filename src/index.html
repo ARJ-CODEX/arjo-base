@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>ARJO Base</title>
+<link rel="icon" href="../assets/icon-64.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="menuBtn" class="icon-btn" aria-label="Open menu" aria-expanded="false" title="Menu">☰</button>
+  <img class="brand-icon" src="../assets/icon-64.png" alt="">
+  <div class="brand-text">
+    <h1>ARJO Base</h1>
+    <p>Encoding studio, on this device only</p>
+  </div>
+  <span class="offline-badge" title="No network requests are made">Offline</span>
+</header>
+
+<div id="backdrop" class="backdrop" hidden></div>
+<aside id="drawer" class="drawer" aria-label="Menu">
+  <div class="drawer-head">
+    <img class="brand-icon" src="../assets/icon-64.png" alt="">
+    <strong>ARJO Base</strong>
+    <button id="drawerClose" class="icon-btn" aria-label="Close menu">✕</button>
+  </div>
+  <nav class="drawer-nav">
+    <button data-view="encode" class="nav-item is-active">Encode / Decode</button>
+    <button data-view="jwt" class="nav-item">JWT Inspector</button>
+    <button data-view="ids" class="nav-item">UUID / ULID</button>
+    <button data-view="time" class="nav-item">Timestamp</button>
+    <button data-view="batch" class="nav-item">Batch Files</button>
+    <button data-view="guide" class="nav-item">Guide</button>
+  </nav>
+  <div class="arj-menu-foot">
+    <nav class="arj-links" aria-label="A.R.J links"><a href="https://github.com/ARJ-CODEX" target="_blank" rel="noopener noreferrer" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><a href="https://arj-apps.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="A.R.J apps" title="A.R.J apps"><img src="../assets/arj-home.webp" alt=""></a><a href="https://arj-donate.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Support A.R.J" title="Support A.R.J"><img src="../assets/arj-donate.webp" alt=""></a></nav>
+    <p class="arj-copy">© A.R.J</p>
+  </div>
+</aside>
+
+<main id="main">
+  <!-- ENCODE -->
+  <section id="view-encode" class="view is-active" aria-label="Encode and decode">
+    <div class="toolbar">
+      <label>Format
+        <select id="formatSelect">
+          <option value="base64">Base64</option>
+          <option value="base64url">Base64url</option>
+          <option value="base32">Base32</option>
+          <option value="base32hex">Base32hex</option>
+          <option value="base16">Base16</option>
+          <option value="hex">Hex (spaced bytes)</option>
+          <option value="binary">Binary</option>
+          <option value="url">URL percent-encoding</option>
+          <option value="html">HTML entities</option>
+        </select>
+      </label>
+      <label id="urlModeWrap" hidden>URL mode
+        <select id="urlMode">
+          <option value="component">Component</option>
+          <option value="full">Full URI</option>
+          <option value="form">Form (+ for space)</option>
+        </select>
+      </label>
+      <label id="htmlModeWrap" hidden>HTML mode
+        <select id="htmlMode">
+          <option value="named">Named entities</option>
+          <option value="numeric">Numeric decimal</option>
+          <option value="hex">Numeric hex</option>
+          <option value="minimal">Minimal (&amp; &lt; &gt; quotes)</option>
+        </select>
+      </label>
+      <label class="check" id="paddingWrap"><input id="optPadding" type="checkbox" checked> Padding</label>
+      <label class="check" id="upperWrap" hidden><input id="optUpper" type="checkbox"> Uppercase</label>
+      <label class="check" id="wrapWrap"><input id="optWrap" type="checkbox"> Wrap at 76</label>
+      <button id="detectBtn" class="btn btn-ghost" type="button">Detect format</button>
+    </div>
+    <p id="detectResult" class="muted count-line" role="status"></p>
+    <div class="io-grid">
+      <div class="panel">
+        <label for="inputText">Input</label>
+        <textarea id="inputText" rows="9" placeholder="Type or paste text here. Conversion is live and strict: corrupt input shows an error, never a guess." spellcheck="false"></textarea>
+        <p id="inputStats" class="muted stats"></p>
+        <div class="form-actions">
+          <button id="encodeBtn" class="btn btn-primary" type="button">Encode →</button>
+          <button id="decodeBtn" class="btn btn-primary" type="button">Decode →</button>
+          <button id="pasteBtn" class="btn btn-ghost" type="button">Paste</button>
+          <button id="clearBtn" class="btn btn-ghost" type="button">Clear</button>
+        </div>
+      </div>
+      <div class="panel">
+        <label for="outputText">Output</label>
+        <textarea id="outputText" rows="9" readonly placeholder="Result appears here…" spellcheck="false"></textarea>
+        <p id="outputStats" class="muted stats"></p>
+        <p id="convertError" class="error" role="alert"></p>
+        <p id="convertWarn" class="warn" role="status"></p>
+        <div class="form-actions">
+          <button id="copyBtn" class="btn btn-primary" type="button">Copy result</button>
+          <button id="swapBtn" class="btn btn-ghost" type="button">Use as input</button>
+          <button id="saveBtn" class="btn btn-ghost" type="button">Save to file…</button>
+        </div>
+      </div>
+    </div>
+    <p class="muted">Text is UTF-8. Limits: 1,000,000 input characters, 4,000,000 output characters. Nothing is stored or sent anywhere.</p>
+  </section>
+
+  <!-- JWT -->
+  <section id="view-jwt" class="view" aria-label="JWT inspector">
+    <h2>JWT Inspector</h2>
+    <p class="warn-box">Decoding is not verification. ARJO Base shows what a token <em>claims</em>; it cannot check the signature without the issuer key. Never trust claims from an unverified token.</p>
+    <label for="jwtInput">Token</label>
+    <textarea id="jwtInput" rows="4" placeholder="Paste a JWT (header.payload.signature)…" spellcheck="false"></textarea>
+    <div class="form-actions">
+      <button id="jwtBtn" class="btn btn-primary" type="button">Inspect token</button>
+      <button id="jwtSampleBtn" class="btn btn-ghost" type="button">Load sample</button>
+      <button id="jwtClearBtn" class="btn btn-ghost" type="button">Clear</button>
+    </div>
+    <p id="jwtError" class="error" role="alert"></p>
+    <div id="jwtResult" hidden>
+      <p id="jwtStatus" class="status-line" role="status"></p>
+      <ul id="jwtWarnings" class="warn-list"></ul>
+      <div class="io-grid">
+        <div class="panel"><h3>Header</h3><pre id="jwtHeader" class="code-box" tabindex="0"></pre></div>
+        <div class="panel"><h3>Payload</h3><pre id="jwtPayload" class="code-box" tabindex="0"></pre></div>
+      </div>
+      <div id="jwtTimes" class="panel"></div>
+    </div>
+  </section>
+
+  <!-- IDS -->
+  <section id="view-ids" class="view" aria-label="UUID and ULID">
+    <h2>UUID / ULID</h2>
+    <div class="toolbar">
+      <label>Kind
+        <select id="idKind">
+          <option value="uuid4">UUID v4 (random)</option>
+          <option value="uuid7">UUID v7 (time-ordered)</option>
+          <option value="ulid">ULID (time-ordered, monotonic)</option>
+        </select>
+      </label>
+      <label>Count <input id="idCount" type="number" min="1" max="1000" value="5"></label>
+      <label class="check"><input id="idUpper" type="checkbox"> Uppercase</label>
+      <button id="idGenBtn" class="btn btn-primary" type="button">Generate</button>
+      <button id="idCopyBtn" class="btn btn-ghost" type="button">Copy all</button>
+    </div>
+    <p id="idError" class="error" role="alert"></p>
+    <textarea id="idOutput" rows="8" readonly placeholder="Generated IDs appear here, one per line…" spellcheck="false"></textarea>
+    <h3>Inspect an ID</h3>
+    <div class="toolbar">
+      <input id="idInspectInput" type="text" placeholder="Paste a UUID or ULID…" aria-label="ID to inspect" spellcheck="false">
+      <button id="idInspectBtn" class="btn btn-primary" type="button">Inspect</button>
+    </div>
+    <p id="idInspectError" class="error" role="alert"></p>
+    <div id="idInspectResult" class="panel" hidden></div>
+  </section>
+
+  <!-- TIME -->
+  <section id="view-time" class="view" aria-label="Timestamp converter">
+    <h2>Timestamp Converter</h2>
+    <div class="toolbar">
+      <input id="timeInput" type="text" placeholder="e.g. 1767000000, 1767000000000, or 2026-12-29T12:00:00Z" aria-label="Timestamp" spellcheck="false">
+      <label>Unit
+        <select id="timeUnit">
+          <option value="auto">Auto-detect</option>
+          <option value="seconds">Seconds</option>
+          <option value="milliseconds">Milliseconds</option>
+          <option value="microseconds">Microseconds</option>
+          <option value="nanoseconds">Nanoseconds</option>
+          <option value="iso">ISO date</option>
+        </select>
+      </label>
+      <button id="timeBtn" class="btn btn-primary" type="button">Convert</button>
+      <button id="timeNowBtn" class="btn btn-ghost" type="button">Now</button>
+    </div>
+    <p id="timeError" class="error" role="alert"></p>
+    <div id="timeResult" class="panel" hidden></div>
+    <p class="muted">Auto-detect uses digit count: up to 11 digits = seconds, 12–14 = milliseconds, 15–17 = microseconds, more = nanoseconds. Pick a unit explicitly for old or far-future dates.</p>
+  </section>
+
+  <!-- BATCH -->
+  <section id="view-batch" class="view" aria-label="Batch file encode and decode">
+    <h2>Batch Files</h2>
+    <p class="muted">Encode or decode up to 50 files at once. Encoding: 5 MB per file, 20 MB total. Decoding encoded files: 48 MB per file, 64 MB total. Batch output is limited to 48 MB and checked before processing. Binary-safe formats only. Existing files are never overwritten, every output is verified after writing, and partial failures are reported file by file — never as success.</p>
+    <div class="toolbar">
+      <label>Mode
+        <select id="batchMode">
+          <option value="encode">Encode files</option>
+          <option value="decode">Decode files</option>
+        </select>
+      </label>
+      <label>Format
+        <select id="batchFormat">
+          <option value="base64">Base64</option>
+          <option value="base64url">Base64url</option>
+          <option value="base32">Base32</option>
+          <option value="base32hex">Base32hex</option>
+          <option value="base16">Base16</option>
+          <option value="hex">Hex (spaced)</option>
+          <option value="binary">Binary</option>
+        </select>
+      </label>
+      <button id="batchPickBtn" class="btn btn-ghost" type="button">Choose files…</button>
+      <button id="batchRunBtn" class="btn btn-primary" type="button" disabled>Choose output folder &amp; run</button>
+    </div>
+    <p id="batchChosen" class="muted count-line" role="status">No files chosen.</p>
+    <div id="batchList" class="card-list" tabindex="0" aria-label="Chosen files"></div>
+    <p id="batchError" class="error" role="alert"></p>
+    <p id="batchHeadline" class="status-line" role="status"></p>
+    <div id="batchResults" class="card-list" tabindex="0" aria-label="Batch results"></div>
+  </section>
+
+  <!-- GUIDE -->
+  <section id="view-guide" class="view" aria-label="Guide">
+    <h2>Guide</h2>
+    <div class="guide-body" tabindex="0">
+      <h3>Encode / Decode</h3>
+      <p>Pick a format, type or paste, then Encode or Decode. Base64, Base64url, Base32, Base32hex, Base16, spaced hex, binary, URL percent-encoding and HTML entities are supported. Decoding is strict: invalid characters, impossible lengths, wrong padding, non-canonical pad bits and invalid UTF-8 are errors with the exact position — ARJO Base never guesses or silently repairs corrupt input. Use Detect format to see which formats strictly decode your text to readable output.</p>
+      <h3>Options</h3>
+      <p>Padding toggles “=” padding for Base64/Base32. Wrap breaks Base64/Base32 output at 76 characters (decoders ignore whitespace). Hex and binary output use spaced bytes; the hex decoder also accepts colons and dashes as separators. URL modes: Component encodes everything reserved, Full URI keeps URL structure, Form uses “+” for spaces. HTML modes choose named, numeric decimal, numeric hex or minimal entities.</p>
+      <h3>JWT Inspector</h3>
+      <p>Paste a token to see its header, payload, algorithm, signature size and exp/iat/nbf times, plus warnings for unsigned tokens, missing expiry, future issue times and very long lifetimes. The signature is <strong>not verified</strong> — that needs the issuer key, which this app never asks for. Treat every claim as untrusted until a server verifies it.</p>
+      <h3>UUID / ULID</h3>
+      <p>Generate up to 1,000 UUID v4 (random), UUID v7 (time-ordered) or ULID identifiers at once. ULIDs from one batch are monotonic. Inspect any UUID or ULID to see its version, variant and embedded timestamp.</p>
+      <h3>Timestamp</h3>
+      <p>Convert Unix seconds, milliseconds, microseconds or nanoseconds — or an ISO date — to UTC, local time and a relative description. Auto-detect guesses the unit from the digit count; choose the unit yourself when a value is ambiguous.</p>
+      <h3>Batch Files</h3>
+      <p>Choose up to 50 files, a mode and a binary-safe format, then an output folder. Encoding accepts 5 MB per file, 20 MB total; decoding accepts encoded files up to 48 MB each, 64 MB total, so everything encoded here can be decoded back. Batch output is limited to 48 MB and the estimated size is checked before anything is processed. Outputs are written atomically, never overwrite existing files, and are read back and verified. If some files fail, the headline says “Partial” and lists each failure with its reason.</p>
+      <h3>Privacy</h3>
+      <p>Everything runs offline on this device. Inputs — including tokens — are never stored, logged or sent anywhere. Only your format preferences are remembered locally.</p>
+      <h3>Limits</h3>
+      <p>Single text conversion: 1,000,000 input characters and 4,000,000 output characters. JWT inspection: 100,000 characters. IDs: 1,000 per batch. Files: 50 files; encode 5 MB each, 20 MB total; decode encoded files 48 MB each, 64 MB total; batch output 48 MB, checked before processing. Over-limit work is refused before anything is produced.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="arj-footer">
+  <nav class="arj-links" aria-label="A.R.J links"><a href="https://github.com/ARJ-CODEX" target="_blank" rel="noopener noreferrer" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><a href="https://arj-apps.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="A.R.J apps" title="A.R.J apps"><img src="../assets/arj-home.webp" alt=""></a><a href="https://arj-donate.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Support A.R.J" title="Support A.R.J"><img src="../assets/arj-donate.webp" alt=""></a></nav>
+  <p class="arj-copy">© A.R.J</p>
+</footer>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="core.js"></script>
+<script src="renderer.js"></script>
+</body>
+</html>

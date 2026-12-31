@@ -1,0 +1,59 @@
+{
+  "author": "A.R.J",
+  "build": {
+    "appId": "dev.arj.arjo-base",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**",
+      "assets/icon-*.png",
+      "assets/arj-*.webp",
+      "package.json",
+      "LICENSE",
+      "GUIDE.md"
+    ],
+    "linux": {
+      "category": "Utility",
+      "icon": "assets/icon-512.png",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "maintainer": "A.R.J <ARJ-CODEX@users.noreply.github.com>"
+    },
+    "productName": "ARJO Base",
+    "afterPack": "scripts/after-pack.js",
+    "deb": {
+      "depends": [
+        "libgtk-3-0 | libgtk-3-0t64",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0 | libatspi2.0-0t64",
+        "libdrm2",
+        "libgbm1",
+        "libasound2 | libasound2t64"
+      ]
+    }
+  },
+  "description": "ARJO Base: offline encoding studio for Linux \u2014 Base64/32/16, URL, HTML entities, hex, binary, JWT inspection, UUID/ULID, timestamps and batch files.",
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "^24.13.3"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "main": "main.js",
+  "name": "arjo-base",
+  "private": true,
+  "scripts": {
+    "dist:linux": "umask 022 && electron-builder --linux AppImage deb --x64",
+    "icons": "python3 scripts/generate-icons.py",
+    "start": "electron .",
+    "test": "node --test tests/*.test.js",
+    "test:smoke": "ARJO_BASE_SMOKE=1 xvfb-run -a electron . --no-sandbox --disable-gpu"
+  },
+  "version": "1.0.0",
+  "homepage": "https://github.com/ARJ-CODEX"
+}
